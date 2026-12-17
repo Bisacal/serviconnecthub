@@ -85,8 +85,8 @@
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.363 0.126 257);
+  --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
@@ -97,7 +97,7 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.451 0.136 253.8);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -105,25 +105,25 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.363 0.126 257);
+  --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.968 0.007 247.896);
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --brand: oklch(0.27 0.045 196);
-  --brand-soft: oklch(0.36 0.045 196);
-  --brand-deep: oklch(0.21 0.04 196);
-  --terracotta: oklch(0.59 0.14 43);
-  --terracotta-deep: oklch(0.51 0.14 39);
-  --amber: oklch(0.74 0.14 78);
-  --accent-green: oklch(0.55 0.1 132);
-  --cream: oklch(0.97 0.018 80);
-  --sand: oklch(0.92 0.045 78);
-  --sand-deep: oklch(0.86 0.065 76);
-  --ink: oklch(0.28 0.03 55);
-  --muted-warm: oklch(0.58 0.045 65);
-  --shadow-color: oklch(0.28 0.03 55 / 22%);
+  --brand: oklch(0.363 0.126 257);
+  --brand-soft: oklch(0.451 0.136 253.8);
+  --brand-deep: oklch(0.3 0.101 256.5);
+  --terracotta: oklch(0.527 0.155 139.9);
+  --terracotta-deep: oklch(0.45 0.135 139.9);
+  --amber: oklch(0.652 0.194 139.8);
+  --accent-green: oklch(0.527 0.155 139.9);
+  --cream: oklch(0.981 0.005 258.3);
+  --sand: oklch(0.955 0.009 179.6);
+  --sand-deep: oklch(0.904 0.015 213.1);
+  --ink: oklch(0.266 0.043 255.9);
+  --muted-warm: oklch(0.525 0.029 241.1);
+  --shadow-color: oklch(0.3 0.101 256.5 / 22%);
 }
 
 .dark {

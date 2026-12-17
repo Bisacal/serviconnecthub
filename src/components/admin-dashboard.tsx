@@ -102,7 +102,7 @@ export function AdminDashboard({ tab }: { tab: AdminTab }) {
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-sand-deep bg-primary-foreground">
-        <div className="page-shell flex min-h-[72px] items-center justify-between">
+        <div className="page-shell flex min-h-[88px] items-center justify-between gap-3 py-2">
           <Logo />
           <Button variant="outline" className="rounded-full" onClick={() => void signOut()}>
             <span className="hidden sm:inline">Sign out</span><ArrowRight className="rotate-180" />

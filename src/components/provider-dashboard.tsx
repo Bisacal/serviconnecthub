@@ -135,7 +135,7 @@ export function ProviderDashboard({ tab, conversation }: { tab: ProviderTab; con
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-sand-deep bg-primary-foreground">
-        <div className="page-shell flex min-h-[72px] items-center justify-between">
+        <div className="page-shell flex min-h-[88px] items-center justify-between gap-3 py-2">
           <Logo />
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="icon" className="text-brand" aria-label="Notifications">
