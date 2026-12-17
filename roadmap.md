@@ -12,4 +12,4 @@
 - [ ] Verify creation, participant access, unrelated-user denial, review eligibility/duplicates, retained-session client status guards, restoration, and exact-ID cleanup; report live results separately from inspection
 - [ ] Existing personal/provider-profile deletion: not tested; requires a suitable isolated test environment, not production profiles
 - [x] Grant administrator access to elizabethbisala@gmail.com (approved: same account becomes admin)
-- [ ] Administrator access for ademvictor8@gmail.com: waiting on the user's choice and on him having an account
+- [ ] Administrator access for ademvictor8@gmail.com: approved; waiting on him registering as a client and confirming his email, then the user telling us
