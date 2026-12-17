@@ -164,7 +164,7 @@ export function BookingDialog({ providerId, providerName, open, onOpenChange }: 
                 )}
               </fieldset>
             )}
-            <div className="grid gap-1.5"><Label htmlFor="bk-loc">Location (optional)</Label><Input id="bk-loc" maxLength={200} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Garki, Abuja" /></div>
+            <div className="grid gap-1.5"><Label htmlFor="bk-loc">Location (optional)</Label><Input id="bk-loc" maxLength={200} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. 12 Allen Avenue, Ikeja, Lagos" /></div>
             <div className="grid gap-1.5"><Label htmlFor="bk-notes">Notes (optional)</Label><Textarea id="bk-notes" maxLength={1000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Anything the provider should know" /></div>
             <Button type="submit" className="rounded-full" disabled={submit.isPending || !form.time}>{submit.isPending ? "Booking…" : "Request booking"}</Button>
           </form>

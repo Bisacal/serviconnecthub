@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "SERVICONNECT — Find Trusted Professionals" },
-      { name: "description", content: "Find trusted tutors, mechanics, electricians, solar installers and more across Abuja." },
+      { name: "description", content: "Find trusted tutors, mechanics, electricians, solar installers and more across Nigeria." },
       { property: "og:title", content: "SERVICONNECT — Find Trusted Professionals" },
-      { property: "og:description", content: "Find trusted tutors, mechanics, electricians, solar installers and more across Abuja." },
+      { property: "og:description", content: "Find trusted tutors, mechanics, electricians, solar installers and more across Nigeria." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

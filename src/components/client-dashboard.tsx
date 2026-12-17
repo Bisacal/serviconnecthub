@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { NIGERIA_STATES, lgaOptions, lgasForState, resolveState } from "@/lib/nigeria-locations";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Inbox, UnreadBadge } from "@/components/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -294,7 +295,7 @@ function SavedList({ userId, limit }: { userId: string; limit?: number }) {
                 <BookmarkCheck className="text-terracotta-deep" />
               </Button>
             </div>
-            <p className="mt-3 flex items-center gap-1 text-xs text-muted-warm"><MapPin className="size-3.5" />{[p.area, p.city].filter(Boolean).join(", ") || "Abuja"}</p>
+            <p className="mt-3 flex items-center gap-1 text-xs text-muted-warm"><MapPin className="size-3.5" />{[p.area, p.city].filter(Boolean).join(", ") || "Nigeria"}</p>
             <p className="mt-1 flex items-center gap-1 text-xs text-muted-warm"><Star className="size-3.5 fill-amber text-amber" />{Number(p.rating_average).toFixed(1)} ({p.review_count} reviews)</p>
             <Button asChild size="sm" variant="outline" className="mt-4 w-full rounded-full"><Link to="/providers/$id" params={{ id: p.id }}>View profile</Link></Button>
           </li>
@@ -350,13 +351,13 @@ function ProfileSettings({ userId, email }: { userId: string; email: string }) {
       return { profile: p.data, client: c.data };
     },
   });
-  const [form, setForm] = useState({ full_name: "", phone: "", bio: "", address: "", city: "", state: "FCT", preferred_location: "", additional_info: "" });
+  const [form, setForm] = useState({ full_name: "", phone: "", bio: "", address: "", city: "", state: "", preferred_location: "", additional_info: "" });
   useEffect(() => {
     if (!query.data) return;
     const { profile, client } = query.data;
     setForm({
       full_name: profile?.full_name ?? "", phone: profile?.phone ?? "", bio: profile?.bio ?? "",
-      address: client?.address ?? "", city: client?.city ?? "", state: client?.state ?? "FCT",
+      address: client?.address ?? "", city: client?.city ?? "", state: resolveState(client?.state) || (client?.state ?? ""),
       preferred_location: client?.preferred_location ?? "", additional_info: client?.additional_info ?? "",
     });
   }, [query.data]);
@@ -393,8 +394,19 @@ function ProfileSettings({ userId, email }: { userId: string; email: string }) {
           <div className="grid gap-1.5"><Label htmlFor="pf-email">Email</Label><Input id="pf-email" value={email} disabled /></div>
           {field("phone", "Phone number", "tel")}
           {field("address", "Address")}
-          {field("city", "City / Area")}
-          {field("state", "State")}
+          <div className="grid gap-1.5"><Label htmlFor="pf-state">State</Label>
+            <select id="pf-state" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value, city: lgasForState(e.target.value).includes(form.city) ? form.city : "" })}>
+              <option value="">Select state</option>
+              {form.state && !NIGERIA_STATES.some((s) => s.value === form.state) && <option value={form.state}>{form.state}</option>}
+              {NIGERIA_STATES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          </div>
+          <div className="grid gap-1.5"><Label htmlFor="pf-city">Local government area</Label>
+            <select id="pf-city" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+              <option value="">Select local government area</option>
+              {lgaOptions(form.state, form.city).map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </div>
           {field("preferred_location", "Preferred service location")}
         </div>
         <div className="grid gap-1.5"><Label htmlFor="pf-bio">About you</Label><Textarea id="pf-bio" maxLength={500} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>

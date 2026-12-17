@@ -50,19 +50,6 @@ export function getCategoryBySlug(slug: string) {
   return categories.find((category) => category.slug === slug);
 }
 
-export const locations: string[] = [
-  "Abuja, FCT",
-  "Gwarinpa, Abuja",
-  "Jabi, Abuja",
-  "Wuse, Abuja",
-  "Maitama, Abuja",
-  "Garki, Abuja",
-  "Kubwa, Abuja",
-  "Lugbe, Abuja",
-  "Gwagwalada, Abuja",
-  "Asokoro, Abuja",
-];
-
 export const blogPosts: BlogPost[] = [
   { slug: "article-1", title: "How to choose a reliable professional for your home", category: "Getting started", date: "May 12, 2026", summary: "What to check before you hire: services offered, location, starting price, experience and real client reviews." },
   { slug: "article-2", title: "What a verified provider profile should tell you", category: "Trust & safety", date: "May 05, 2026", summary: "The trust signals that matter on a provider profile — verification, ratings, availability and clear pricing." },

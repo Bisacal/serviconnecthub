@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { NIGERIA_STATES, lgaOptions, lgasForState, resolveState } from "@/lib/nigeria-locations";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Inbox, UnreadBadge } from "@/components/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -267,7 +268,7 @@ function ProfessionalProfile({ provider }: { provider: ProviderRow }) {
     public_name: provider.public_name ?? "", business_name: provider.business_name ?? "", profession: provider.profession ?? "",
     headline: provider.headline ?? "", bio: provider.bio ?? "", category_id: provider.category_id ?? "",
     years_experience: provider.years_experience?.toString() ?? "", starting_price: provider.starting_price?.toString() ?? "",
-    state: provider.state ?? "FCT", city: provider.city ?? "", area: provider.area ?? "", is_published: provider.is_published,
+    state: resolveState(provider.state) || (provider.state ?? "FCT"), city: provider.city ?? "", area: provider.area ?? "", is_published: provider.is_published,
   });
   const [avatarUrl, setAvatarUrl] = useState<string>();
   useEffect(() => {
@@ -287,7 +288,7 @@ function ProfessionalProfile({ provider }: { provider: ProviderRow }) {
         profession: f.profession.trim().slice(0, 100) || null, headline: f.headline.trim().slice(0, 160) || null,
         bio: f.bio.trim().slice(0, 2000) || null, category_id: f.category_id || null, years_experience: years,
         starting_price: price, state: f.state.trim() || "FCT", city: f.city.trim() || null, area: f.area.trim() || null,
-        location: [f.area, f.city].filter(Boolean).join(", ") || null, is_published: f.is_published,
+        location: [f.area.trim(), f.city.trim(), f.state.trim()].filter(Boolean).join(", ") || null, is_published: f.is_published,
       }).eq("id", provider.id);
       if (error) throw error;
     },
@@ -337,9 +338,19 @@ function ProfessionalProfile({ provider }: { provider: ProviderRow }) {
         <div className="sm:col-span-2"><Field id="bio" label="Biography"><Textarea id="bio" rows={5} value={f.bio} onChange={set("bio")} maxLength={2000} /></Field></div>
         <Field id="years_experience" label="Years of experience"><Input id="years_experience" type="number" min={0} max={70} value={f.years_experience} onChange={set("years_experience")} /></Field>
         <Field id="starting_price" label="Starting price (₦)"><Input id="starting_price" type="number" min={0} value={f.starting_price} onChange={set("starting_price")} /></Field>
-        <Field id="state" label="State"><Input id="state" value={f.state} onChange={set("state")} /></Field>
-        <Field id="city" label="City"><Input id="city" value={f.city} onChange={set("city")} placeholder="Abuja" /></Field>
-        <Field id="area" label="Area"><Input id="area" value={f.area} onChange={set("area")} placeholder="e.g. Wuse 2" /></Field>
+        <Field id="state" label="State">
+          <select id="state" className={selectCls} value={f.state} onChange={(e) => setF({ ...f, state: e.target.value, city: lgasForState(e.target.value).includes(f.city) ? f.city : "" })}>
+            {!NIGERIA_STATES.some((s) => s.value === f.state) && <option value={f.state}>{f.state || "Select state"}</option>}
+            {NIGERIA_STATES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+        </Field>
+        <Field id="city" label="Local government area">
+          <select id="city" className={selectCls} value={f.city} onChange={set("city")}>
+            <option value="">Select local government area</option>
+            {lgaOptions(f.state, f.city).map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </Field>
+        <Field id="area" label="Town / neighbourhood"><Input id="area" value={f.area} onChange={set("area")} placeholder="e.g. Lekki Phase 1" /></Field>
         <label className="flex items-center gap-3 self-end text-sm font-semibold">
           <input type="checkbox" className="size-4 accent-[var(--color-terracotta)]" checked={f.is_published} onChange={(e) => setF({ ...f, is_published: e.target.checked })} />
           Show my profile publicly

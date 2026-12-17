@@ -6,9 +6,9 @@ export const Route = createFileRoute("/service-categories/")({
   head: () => ({
     meta: [
       { title: "Service Categories — SERVICONNECT" },
-      { name: "description", content: "Explore service categories and find trusted professionals across Abuja." },
+      { name: "description", content: "Explore service categories and find trusted professionals across Nigeria." },
       { property: "og:title", content: "Service Categories — SERVICONNECT" },
-      { property: "og:description", content: "Explore service categories and find trusted professionals across Abuja." },
+      { property: "og:description", content: "Explore service categories and find trusted professionals across Nigeria." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

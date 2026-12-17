@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { resolveState } from "@/lib/nigeria-locations";
 
 /**
  * Live, public-safe provider listings. Reads the `public_providers` view
@@ -13,6 +14,9 @@ export type PublicProvider = {
   profession: string;
   headline: string | null;
   location: string;
+  /** Stored state value ("Lagos", "FCT"…), or "" when unknown. */
+  state: string;
+  city: string;
   rating: number;
   reviews: number;
   /** Starting price in naira, or null when the provider has not set one. */
@@ -52,7 +56,9 @@ export function usePublicProviders() {
           name: p.public_name || p.business_name || "Service provider",
           profession: p.profession ?? "Professional",
           headline: p.headline,
-          location: [p.area, p.city].filter(Boolean).join(", ") || p.state || "Abuja, FCT",
+          location: [p.area, p.city, p.state].filter((part, index, all) => part && all.indexOf(part) === index).join(", ") || "Nigeria",
+          state: resolveState(p.state) || (p.state ?? ""),
+          city: p.city ?? "",
           rating: Number(p.rating_average ?? 0),
           reviews: p.review_count ?? 0,
           price: p.starting_price == null ? null : Number(p.starting_price),

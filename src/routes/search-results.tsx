@@ -12,9 +12,9 @@ export const Route = createFileRoute("/search-results")({
   head: () => ({
     meta: [
       { title: "Search Results — SERVICONNECT" },
-      { name: "description", content: "Compare sample professionals matching your service search in Abuja." },
+      { name: "description", content: "Compare sample professionals matching your service search anywhere in Nigeria." },
       { property: "og:title", content: "Search Results — SERVICONNECT" },
-      { property: "og:description", content: "Compare sample professionals matching your service search in Abuja." },
+      { property: "og:description", content: "Compare sample professionals matching your service search anywhere in Nigeria." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

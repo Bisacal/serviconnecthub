@@ -16,6 +16,7 @@ import { PublicReviews, ReviewButton } from "@/components/reviews";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BookingDialog } from "@/components/bookings";
 import { MessageButton } from "@/components/messages";
+import { NIGERIA_STATES, resolveState, stateLabel } from "@/lib/nigeria-locations";
 
 type Status = Database["public"]["Enums"]["request_status"];
 
@@ -36,7 +37,7 @@ const naira = (n: number | null) => (n == null ? "" : `₦${Number(n).toLocaleSt
 
 /* ---------- request form ---------- */
 
-export function RequestServiceDialog({ providerId, providerName, open, onOpenChange }: { providerId: string; providerName: string; open: boolean; onOpenChange: (v: boolean) => void }) {
+export function RequestServiceDialog({ providerId, providerName, providerState = "", open, onOpenChange }: { providerId: string; providerName: string; providerState?: string; open: boolean; onOpenChange: (v: boolean) => void }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -50,6 +51,8 @@ export function RequestServiceDialog({ providerId, providerName, open, onOpenCha
     },
   });
   const [form, setForm] = useState({ service_id: "", title: "", details: "", location: "", preferred_date: "", preferred_time: "" });
+  const [chosenState, setChosenState] = useState<string | null>(null);
+  const jobState = chosenState ?? resolveState(providerState);
   const submit = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("auth");
@@ -57,7 +60,7 @@ export function RequestServiceDialog({ providerId, providerName, open, onOpenCha
       const { error } = await supabase.from("service_requests").insert({
         client_id: user.id, provider_id: providerId, service_id: svc?.id ?? null,
         title: (form.title.trim() || svc?.title || "Service request").slice(0, 150),
-        details: form.details.trim().slice(0, 2000), location: form.location.trim().slice(0, 200),
+        details: form.details.trim().slice(0, 2000), location: `${form.location.trim().slice(0, 150)}, ${stateLabel(jobState)}`,
         preferred_date: form.preferred_date || null, preferred_time: form.preferred_time.trim().slice(0, 50) || null,
       });
       if (error) throw error;
@@ -90,6 +93,7 @@ export function RequestServiceDialog({ providerId, providerName, open, onOpenCha
             e.preventDefault();
             if (!form.service_id && !form.title.trim()) { toast.error("Choose a service or give the job a title"); return; }
             if (form.details.trim().length < 10) { toast.error("Please describe the job (at least 10 characters)"); return; }
+            if (!jobState) { toast.error("Please choose the state for this job"); return; }
             if (!form.location.trim()) { toast.error("Please enter the job location"); return; }
             submit.mutate();
           }}>
@@ -102,7 +106,10 @@ export function RequestServiceDialog({ providerId, providerName, open, onOpenCha
             </div>
             {!form.service_id && <div className="grid gap-1.5"><Label htmlFor="rq-title">Job title</Label><Input id="rq-title" maxLength={150} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Fix leaking kitchen sink" /></div>}
             <div className="grid gap-1.5"><Label htmlFor="rq-details">Description</Label><Textarea id="rq-details" maxLength={2000} value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label htmlFor="rq-loc">Location</Label><Input id="rq-loc" maxLength={200} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Wuse 2, Abuja" /></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5"><Label htmlFor="rq-state">State</Label><select id="rq-state" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={jobState} onChange={(e) => setChosenState(e.target.value)}><option value="">Select state</option>{NIGERIA_STATES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
+              <div className="grid gap-1.5"><Label htmlFor="rq-loc">Address / area</Label><Input id="rq-loc" maxLength={150} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. 12 Allen Avenue, Ikeja" /></div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5"><Label htmlFor="rq-date">Preferred date</Label><Input id="rq-date" type="date" min={today()} value={form.preferred_date} onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label htmlFor="rq-time">Preferred time (optional)</Label><Input id="rq-time" maxLength={50} value={form.preferred_time} onChange={(e) => setForm({ ...form, preferred_time: e.target.value })} placeholder="e.g. Morning, 10am" /></div>
@@ -126,7 +133,7 @@ export function LiveProviderProfile({ id }: { id: string }) {
     enabled: isUuid,
     queryFn: async () => {
       const { data, error } = await supabase.from("public_providers")
-        .select("id, public_name, business_name, profession, headline, bio, city, area, rating_average, review_count, is_verified, years_experience, availability_status")
+        .select("id, public_name, business_name, profession, headline, bio, state, city, area, rating_average, review_count, is_verified, years_experience, availability_status")
         .eq("id", id).maybeSingle();
       if (error) throw error;
       return data;
@@ -134,7 +141,7 @@ export function LiveProviderProfile({ id }: { id: string }) {
   });
   const p = q.data;
   if (isUuid && q.isLoading) return <PublicLayout><main className="page-shell py-20 text-center text-muted-warm">Loading…</main></PublicLayout>;
-  if (!p) return <PublicLayout><main className="page-shell py-20 text-center"><h1 className="font-display text-4xl font-semibold text-brand">Provider not found</h1><p className="mt-3 text-sm text-muted-warm">This profile is not available.</p><Button asChild variant="terracotta" className="mt-6 rounded-full"><Link to="/directory" search={{ service: "", location: "Abuja, FCT" }}>Back to directory <ArrowRight /></Link></Button></main></PublicLayout>;
+  if (!p) return <PublicLayout><main className="page-shell py-20 text-center"><h1 className="font-display text-4xl font-semibold text-brand">Provider not found</h1><p className="mt-3 text-sm text-muted-warm">This profile is not available.</p><Button asChild variant="terracotta" className="mt-6 rounded-full"><Link to="/directory" search={{ service: "", location: "" }}>Back to directory <ArrowRight /></Link></Button></main></PublicLayout>;
   const name = p.public_name || p.business_name || "Service provider";
   const pid = p.id ?? "";
   return (
@@ -145,7 +152,7 @@ export function LiveProviderProfile({ id }: { id: string }) {
           <h1 className="mt-2 flex items-center gap-2 font-display text-4xl font-semibold text-brand">{name}{p.is_verified && <BadgeCheck className="size-6 text-accent-green" aria-label="Verified" />}</h1>
           {p.headline && <p className="mt-2 text-muted-warm">{p.headline}</p>}
           <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-warm">
-            <span className="flex items-center gap-1"><MapPin className="size-4" />{[p.area, p.city].filter(Boolean).join(", ") || "Abuja"}</span>
+            <span className="flex items-center gap-1"><MapPin className="size-4" />{[p.area, p.city, p.state].filter((part, index, all) => part && all.indexOf(part) === index).join(", ") || "Nigeria"}</span>
             <span className="flex items-center gap-1"><Star className="size-4 fill-amber text-amber" />{Number(p.rating_average).toFixed(1)} ({p.review_count})</span>
             {p.years_experience != null && <span>{p.years_experience} yrs experience</span>}
             <span className="capitalize">{p.availability_status}</span>
@@ -158,7 +165,7 @@ export function LiveProviderProfile({ id }: { id: string }) {
           <Button variant="outline" size="lg" className="w-full rounded-full" onClick={() => setOpen(true)}><CalendarCheck className="size-4" /> Send service request</Button>
         </aside>
       </main>
-      <RequestServiceDialog providerId={pid} providerName={name} open={open} onOpenChange={setOpen} />
+      <RequestServiceDialog providerId={pid} providerName={name} providerState={p.state ?? ""} open={open} onOpenChange={setOpen} />
       <BookingDialog providerId={pid} providerName={name} open={bookOpen} onOpenChange={setBookOpen} />
     </PublicLayout>
   );
