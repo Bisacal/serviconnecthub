@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { categories as fallbackCategories } from "@/lib/marketplace-data";
 import { resolveState } from "@/lib/nigeria-locations";
 
 /**
@@ -73,6 +74,24 @@ export function usePublicProviders() {
       });
     },
   });
+}
+
+export type ServiceCategoryOption = { name: string; slug: string; description: string | null };
+
+/** The active service categories as stored in the database, in their saved order. */
+export function useServiceCategories() {
+  const query = useQuery({
+    queryKey: ["catalog", "public-categories"],
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<ServiceCategoryOption[]> => {
+      const { data, error } = await supabase.from("service_categories").select("name, slug, description").eq("is_active", true).order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+  // Until the live list arrives (or if it cannot be read), show the same categories from the built-in catalogue.
+  const categories: ServiceCategoryOption[] = query.data ?? fallbackCategories.map(({ name, slug, description }) => ({ name, slug, description }));
+  return { categories, isLive: query.data !== undefined };
 }
 
 /** "Recommended" order: featured (Premium) first, then plan visibility, then rating. */
